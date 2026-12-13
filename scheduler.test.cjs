@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { simulate } = require('./scheduler.js');
+const { simulate, encodeScenario, decodeScenario } = require('./scheduler.js');
 
 const job = (id, arrival, burst, priority = 1) => ({ id, arrival, burst, priority });
 const intervals = result => result.timeline.map(({ processId, start, end }) => [processId, start, end]);
@@ -58,4 +58,24 @@ test('rejects invalid workloads and a zero-length quantum', () => {
   assert.throws(() => simulate([job('A', 0, 0)], 'priority'), /A burst/);
   assert.throws(() => simulate([job('A', 0, 1), job('A', 1, 1)], 'priority'), /unique/);
   assert.throws(() => simulate([job('A', 0, 1)], 'round-robin', 0), /Time quantum/);
+});
+
+test('a workload link preserves process IDs, queue order, and scheduler settings', () => {
+  const scenario = { processes: [job('P4', 2, 5, 1), job('P1', 2, 2, 1)], quantum: 4, mode: 'preemptive-priority' };
+  const link = new URL('https://example.com/lab/');
+  link.hash = new URLSearchParams({ scenario: encodeScenario(scenario) }).toString();
+  const restored = decodeScenario(new URLSearchParams(link.hash.slice(1)).get('scenario'));
+  assert.deepEqual(restored, scenario);
+  assert.deepEqual(simulate(restored.processes, restored.mode), simulate(scenario.processes, scenario.mode));
+});
+
+test('malformed, oversized, or out-of-range workloads fail before restoring the editor', () => {
+  const valid = { version: 1, processes: [job('P1', 0, 1)], quantum: 1, mode: 'priority' };
+  assert.throws(() => decodeScenario('broken'), SyntaxError);
+  assert.throws(() => decodeScenario('a'.repeat(2049)), /Invalid workload link/);
+  assert.throws(() => decodeScenario(JSON.stringify({ ...valid, version: 2 })), /Unsupported workload link/);
+  assert.throws(() => decodeScenario(JSON.stringify({ ...valid, mode: 'round-robin' })), /Invalid priority mode/);
+  assert.throws(() => decodeScenario(JSON.stringify({ ...valid, quantum: 0 })), /Time quantum/);
+  assert.throws(() => decodeScenario(JSON.stringify({ ...valid, processes: [job('P1', 0, 101)] })), /P1 burst/);
+  assert.throws(() => decodeScenario(JSON.stringify({ ...valid, processes: [job('unsafe-id', 0, 1)] })), /Invalid process label/);
 });

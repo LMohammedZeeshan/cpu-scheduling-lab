@@ -42,6 +42,9 @@
       </div>
       <p id="form-error" class="form-error" role="alert" hidden></p>
       <button class="primary-button" type="submit">Run comparison</button>
+      <button class="secondary-button add-button" type="button" id="share-workload">Copy workload link</button>
+      <p id="share-status" class="muted" role="status"></p>
+      <label id="share-fallback" class="muted" hidden>Workload link <input id="share-url" type="text" readonly></label>
       <noscript><p>This lab needs JavaScript to run the scheduling comparison.</p></noscript>
     </form>
     <div class="results" id="results" aria-label="Comparison results">

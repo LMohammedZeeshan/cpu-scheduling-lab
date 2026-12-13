@@ -4,9 +4,15 @@ CPU Scheduling Lab is a browser exercise for operating systems students. It runs
 
 ## Run the lab
 
-Open `index.html` in a modern browser. The lab runs offline without a server, dependencies, or an account.
+Try the [live lab](https://lmohammedzeeshan.github.io/cpu-scheduling-lab/) or open `index.html` in a modern browser. The lab runs offline without a server, dependencies, or an account.
 
 Start with the example workload. Switch priority scheduling to **Preemptive**, run the comparison again, then watch what happens when P2 arrives at tick 1. Try changing the round robin quantum from 3 ticks to 1 and compare P2's response time. The **Execution intervals** lists give the exact start and end tick for each CPU turn.
+
+## Share a workload or give feedback
+
+On the live lab, use **Copy workload link** to share the current processes, round robin quantum, and priority mode. The link stores the settings after the `#` in the URL, so another browser can reproduce the result. If the clipboard is unavailable, a link appears for manual copying. Use the live site when sharing a link with someone else.
+
+If a timeline or result is unclear, [open an issue](https://github.com/LMohammedZeeshan/cpu-scheduling-lab/issues/new) with the workload link, what you expected, and what you saw.
 
 ## Scheduling rules
 

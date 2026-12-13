@@ -1,6 +1,6 @@
 'use strict';
 
-const { simulate, LIMITS } = window.SchedulingLab;
+const { simulate, encodeScenario, decodeScenario, LIMITS } = window.SchedulingLab;
 const example = [
   { id: 'P1', arrival: 0, burst: 8, priority: 3 },
   { id: 'P2', arrival: 1, burst: 4, priority: 1 },
@@ -21,6 +21,9 @@ const quantumInput = document.querySelector('#quantum');
 const modeInput = document.querySelector('#priority-mode');
 const error = document.querySelector('#form-error');
 const announcement = document.querySelector('#announcement');
+const shareStatus = document.querySelector('#share-status');
+const shareFallback = document.querySelector('#share-fallback');
+const shareUrl = document.querySelector('#share-url');
 let nextId = 1;
 
 function makeElement(tag, text, className) {
@@ -75,10 +78,23 @@ function updateRowControls() {
 }
 
 function resetExample() {
-  nextId = example.length + 1;
-  rows.replaceChildren(...example.map(createProcessRow));
-  quantumInput.value = 3;
-  modeInput.value = 'priority';
+  const url = new URL(window.location.href);
+  if (new URLSearchParams(url.hash.slice(1)).has('scenario')) {
+    url.hash = '';
+    window.history.replaceState(null, '', url.href);
+  }
+  loadExample();
+}
+
+function loadExample() {
+  loadWorkload({ processes: example, quantum: 3, mode: 'priority' });
+}
+
+function loadWorkload({ processes, quantum, mode }) {
+  nextId = 1;
+  rows.replaceChildren(...processes.map(createProcessRow));
+  quantumInput.value = quantum;
+  modeInput.value = mode;
   updateRowControls();
   runComparison();
 }
@@ -86,6 +102,8 @@ function resetExample() {
 function runComparison() {
   for (const input of workload.querySelectorAll('[aria-invalid]')) input.removeAttribute('aria-invalid');
   error.hidden = true;
+  shareFallback.hidden = true;
+  shareStatus.textContent = '';
   announcement.textContent = '';
 
   for (const input of workload.querySelectorAll('input')) {
@@ -117,6 +135,7 @@ function runComparison() {
   renderSchedule(document.querySelector('#priority-result'), priority, duration, palette);
   renderMetrics(rr, priority, palette);
   announcement.textContent = `Comparison updated for ${processes.length} ${processes.length === 1 ? 'process' : 'processes'}.`;
+  return { processes, quantum, mode };
 }
 
 function renderSchedule(container, result, duration, palette) {
@@ -187,7 +206,25 @@ function renderMetrics(rr, priority, palette) {
 }
 
 document.querySelector('#load-example').addEventListener('click', resetExample);
+document.querySelector('#share-workload').addEventListener('click', async () => {
+  const scenario = runComparison();
+  if (!scenario) return;
+  const url = new URL(window.location.href);
+  url.hash = new URLSearchParams({ scenario: encodeScenario(scenario) }).toString();
+  try {
+    await navigator.clipboard.writeText(url.href);
+    shareFallback.hidden = true;
+    shareStatus.textContent = 'Workload link copied.';
+  } catch {
+    shareUrl.value = url.href;
+    shareFallback.hidden = false;
+    shareStatus.textContent = 'Select and copy the workload link below.';
+    shareUrl.focus();
+    shareUrl.select();
+  }
+});
 addButton.addEventListener('click', () => {
+  while (rows.querySelector(`[data-process-id="P${nextId}"]`)) nextId++;
   const row = createProcessRow({ id: `P${nextId++}`, arrival: 0, burst: 1, priority: 1 });
   rows.append(row);
   updateRowControls();
@@ -197,4 +234,20 @@ workload.addEventListener('submit', event => {
   event.preventDefault();
   runComparison();
 });
-resetExample();
+function restoreWorkload() {
+  const sharedScenario = new URLSearchParams(window.location.hash.slice(1)).get('scenario');
+  if (sharedScenario === null) {
+    loadExample();
+    return;
+  }
+  try {
+    loadWorkload(decodeScenario(sharedScenario));
+  } catch (error) {
+    if (!(error instanceof SyntaxError || error instanceof RangeError)) throw error;
+    loadExample();
+    shareStatus.textContent = 'This workload link could not be loaded. The example is shown instead.';
+  }
+}
+
+window.addEventListener('hashchange', restoreWorkload);
+restoreWorkload();
