@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131c28">
+  <title>CPU Scheduling Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="scheduler.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="page-width">
+      <div class="page-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div>
+        <h1>CPU Scheduling Lab</h1>
+        <p>Compare how round robin and priority scheduling handle the same workload.</p>
+      </div>
+    </div>
+  </header>
+  <main class="page-width workspace">
+    <form id="workload" class="panel workload" novalidate>
+      <div class="section-header">
+        <h2>Workload</h2>
+        <button class="quiet-button" type="button" id="load-example">Reset example</button>
+      </div>
+      <p class="muted" id="input-hint">Time is measured in ticks. Priority 1 is highest.</p>
+      <table class="input-table" aria-describedby="input-hint">
+        <thead><tr><th scope="col">Process</th><th scope="col">Arrival</th><th scope="col">Burst</th><th scope="col">Priority</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
+        <tbody id="processes"></tbody>
+      </table>
+      <button class="secondary-button add-button" type="button" id="add-process">+ Add process</button>
+      <div class="settings">
+        <label for="quantum">Round robin quantum <input id="quantum" type="number" min="1" max="100" step="1" required value="3"></label>
+        <label for="priority-mode">Priority mode
+          <select id="priority-mode">
+            <option value="priority">Non-preemptive</option>
+            <option value="preemptive-priority">Preemptive</option>
+          </select>
+        </label>
+      </div>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <button class="primary-button" type="submit">Run comparison</button>
+      <noscript><p>This lab needs JavaScript to run the scheduling comparison.</p></noscript>
+    </form>
+    <div class="results" id="results" aria-label="Comparison results">
+      <section class="panel schedule" aria-labelledby="rr-title">
+        <div class="section-header">
+          <h2 id="rr-title">Round robin</h2>
+          <p class="schedule-setting" id="rr-setting"></p>
+        </div>
+        <div id="rr-result"></div>
+      </section>
+      <section class="panel schedule" aria-labelledby="priority-title">
+        <div class="section-header">
+          <h2 id="priority-title">Priority scheduling</h2>
+          <p class="schedule-setting" id="priority-setting"></p>
+        </div>
+        <div id="priority-result"></div>
+      </section>
+      <section class="panel comparison" aria-labelledby="metrics-title">
+        <h2 id="metrics-title">Process metrics</h2>
+        <p class="muted">Wait is time in the ready queue. Response ends at the first CPU turn. Turnaround ends at completion.</p>
+        <div class="table-scroller" tabindex="0" role="region" aria-label="Process metrics table">
+          <table class="metrics-table">
+            <caption class="visually-hidden">Scheduling metrics in ticks for each process</caption>
+            <thead>
+              <tr><th rowspan="2" scope="col">Process</th><th colspan="3" scope="colgroup">Round robin</th><th colspan="3" scope="colgroup">Priority scheduling</th></tr>
+              <tr><th scope="col">Wait</th><th scope="col">Response</th><th scope="col">Turnaround</th><th scope="col">Wait</th><th scope="col">Response</th><th scope="col">Turnaround</th></tr>
+            </thead>
+            <tbody id="metrics"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <p id="announcement" class="visually-hidden" role="status"></p>
+  </main>
+</body>
+</html>
