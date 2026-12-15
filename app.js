@@ -79,8 +79,10 @@ function updateRowControls() {
 
 function resetExample() {
   const url = new URL(window.location.href);
-  if (new URLSearchParams(url.hash.slice(1)).has('scenario')) {
-    url.hash = '';
+  const params = new URLSearchParams(url.hash.slice(1));
+  if (params.has('scenario')) {
+    params.delete('scenario');
+    url.hash = params.toString();
     window.history.replaceState(null, '', url.href);
   }
   loadExample();
@@ -210,7 +212,9 @@ document.querySelector('#share-workload').addEventListener('click', async () => 
   const scenario = runComparison();
   if (!scenario) return;
   const url = new URL(window.location.href);
-  url.hash = new URLSearchParams({ scenario: encodeScenario(scenario) }).toString();
+  const params = new URLSearchParams(url.hash.slice(1));
+  params.set('scenario', encodeScenario(scenario));
+  url.hash = params.toString();
   try {
     await navigator.clipboard.writeText(url.href);
     shareFallback.hidden = true;
